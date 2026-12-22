@@ -1,0 +1,1293 @@
+<!DOCTYPE html>
+<html lang="my">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>KUGO Cards Catalog</title>
+  <script src="https://telegram.org/js/telegram-web-app.js"></script>
+  <style>
+    /* Skyblue Soft Theme Variables */
+    :root {
+      --bg-gradient: linear-gradient(180deg, #e0f2fe 0%, #f0f9ff 100%);
+      --card: #ffffff;
+      --ink: #0c4a6e;
+      --muted: #64748b;
+      --primary: #0284c7;
+      --primary-light: #0ea5e9;
+      --primary-soft: #e0f2fe;
+      --border: #bae6fd;
+      --danger: #ef4444;
+      --danger-soft: #fee2e2;
+      --pink: #ec4899;
+      --pink-soft: #fce7f3;
+      --shadow: 0 8px 24px -6px rgba(2, 132, 199, 0.14);
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    body {
+      margin: 0;
+      font-family: "Inter", "Myanmar Text", system-ui, -apple-system, sans-serif;
+      background: var(--bg-gradient);
+      background-attachment: fixed;
+      color: var(--ink);
+      padding: 14px;
+      min-height: 100vh;
+    }
+
+    .wrap {
+      max-width: 520px;
+      margin: 0 auto;
+      padding-bottom: 32px;
+    }
+
+    /* Top Header */
+    .top {
+      background: rgba(255, 255, 255, 0.92);
+      backdrop-filter: blur(10px);
+      border-radius: 20px;
+      padding: 14px 16px;
+      margin-bottom: 14px;
+      border: 1.5px solid var(--border);
+      box-shadow: var(--shadow);
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 10px;
+    }
+    .top-info h1 {
+      margin: 0 0 4px;
+      font-size: 19px;
+      font-weight: 800;
+      color: var(--ink);
+      letter-spacing: -0.02em;
+    }
+    .top-info p {
+      margin: 0;
+      font-size: 12px;
+      color: var(--muted);
+      line-height: 1.4;
+    }
+    .admin-btn {
+      background: var(--primary-soft);
+      color: var(--primary);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 7px 11px;
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+      white-space: nowrap;
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      transition: transform 0.15s ease, background 0.15s ease;
+    }
+    .admin-btn:active { transform: scale(0.95); }
+    .admin-btn.unlocked {
+      background: #dcfce7;
+      color: #166534;
+      border-color: #bbf7d0;
+    }
+
+    /* Admin Banner */
+    .admin-panel {
+      background: #ffffff;
+      border: 1.5px dashed var(--primary-light);
+      border-radius: 18px;
+      padding: 14px;
+      margin-bottom: 14px;
+      box-shadow: var(--shadow);
+      display: none;
+    }
+    .admin-panel.open { display: block; animation: fadeIn 0.25s ease; }
+    .admin-panel-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 10px;
+    }
+    .admin-panel-head h2 {
+      margin: 0;
+      font-size: 15px;
+      color: var(--primary);
+    }
+    .admin-actions {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    /* Catalog Grid */
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 12px;
+    }
+    @media (max-width: 360px) {
+      .grid { grid-template-columns: 1fr; }
+    }
+
+    .item {
+      background: var(--card);
+      border-radius: 20px;
+      padding: 11px;
+      border: 1.5px solid var(--border);
+      box-shadow: var(--shadow);
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      transition: transform 0.2s ease;
+      position: relative;
+    }
+    .item:active { transform: scale(0.985); }
+
+    .thumb {
+      position: relative;
+      background: linear-gradient(135deg, #e0f2fe 0%, #fce7f3 100%);
+      border-radius: 14px;
+      height: 118px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 38px;
+      border: 1px solid #e0f2fe;
+      overflow: hidden;
+    }
+    .price {
+      position: absolute;
+      left: 8px;
+      bottom: 8px;
+      background: var(--ink);
+      color: #ffffff;
+      font-size: 11px;
+      font-weight: 700;
+      padding: 4px 9px;
+      border-radius: 999px;
+      box-shadow: 0 2px 6px rgba(12, 74, 110, 0.25);
+    }
+    .title {
+      font-size: 14px;
+      font-weight: 800;
+      margin: 0;
+      color: var(--ink);
+      line-height: 1.3;
+    }
+    .sub {
+      font-size: 11.5px;
+      color: var(--muted);
+      margin: 0;
+      line-height: 1.35;
+      flex-grow: 1;
+    }
+
+    button {
+      font-family: inherit;
+      border: 0;
+      border-radius: 12px;
+      padding: 9px 10px;
+      font-size: 12.5px;
+      font-weight: 700;
+      cursor: pointer;
+      transition: transform 0.15s ease, opacity 0.15s ease, background 0.15s ease;
+    }
+    button:active { transform: scale(0.96); }
+
+    .btn-ghost {
+      background: var(--primary-soft);
+      color: var(--ink);
+      border: 1px solid var(--border);
+    }
+    .btn-primary {
+      background: linear-gradient(135deg, var(--primary-light), var(--primary));
+      color: #fff;
+      box-shadow: 0 4px 12px rgba(2, 132, 199, 0.25);
+    }
+    .btn-danger {
+      background: var(--danger-soft);
+      color: var(--danger);
+      border: 1px solid #fecaca;
+    }
+    .btn-sm {
+      padding: 6px 8px;
+      font-size: 11px;
+      border-radius: 9px;
+    }
+
+    .item-admin-row {
+      display: flex;
+      gap: 6px;
+      padding-top: 4px;
+      border-top: 1px dashed var(--border);
+    }
+    .item-admin-row button { flex: 1; }
+
+    /* Modal Backdrop */
+    .modal {
+      position: fixed;
+      inset: 0;
+      background: rgba(12, 74, 110, 0.45);
+      backdrop-filter: blur(5px);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      z-index: 50;
+    }
+    .modal.open { display: flex; animation: fadeIn 0.2s ease; }
+    .sheet {
+      width: 100%;
+      max-width: 400px;
+      background: #fff;
+      border-radius: 22px;
+      padding: 18px;
+      border: 1.5px solid var(--border);
+      box-shadow: 0 20px 40px rgba(12, 74, 110, 0.25);
+      max-height: 90vh;
+      overflow-y: auto;
+    }
+    .sheet h3 {
+      margin: 0 0 12px;
+      font-size: 17px;
+      color: var(--ink);
+    }
+    .field label {
+      display: block;
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--muted);
+      margin-bottom: 4px;
+    }
+    .field input, .field select, .field textarea {
+      width: 100%;
+      border: 1.5px solid var(--border);
+      border-radius: 12px;
+      padding: 10px 12px;
+      font-size: 14px;
+      color: var(--ink);
+      background: #f8fafc;
+      margin-bottom: 12px;
+      font-family: inherit;
+      outline: none;
+    }
+    .field input:focus, .field select:focus, .field textarea:focus {
+      border-color: var(--primary-light);
+      background: #fff;
+    }
+    .row { display: flex; gap: 8px; }
+    .row button { flex: 1; }
+
+    /* Copy Box for Order Modal */
+    .copy-box {
+      background: #f0f9ff;
+      border: 1.5px solid var(--border);
+      border-radius: 12px;
+      padding: 10px 12px;
+      font-size: 13px;
+      color: var(--ink);
+      word-break: break-all;
+      margin-bottom: 10px;
+      line-height: 1.5;
+    }
+    .copy-label {
+      font-size: 11.5px;
+      font-weight: 700;
+      color: var(--muted);
+      margin-bottom: 4px;
+      display: block;
+    }
+
+    /* Fullscreen Interactive Story Preview Overlay */
+    .story-overlay {
+      position: fixed;
+      inset: 0;
+      background: linear-gradient(160deg, #e0f2fe 0%, #f0f9ff 45%, #fce7f3 100%);
+      z-index: 100;
+      display: none;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+      overflow: hidden;
+    }
+    .story-overlay.open {
+      display: flex;
+      animation: fadeIn 0.28s ease;
+    }
+    .story-close {
+      position: fixed;
+      top: 16px;
+      right: 16px;
+      width: 40px;
+      height: 40px;
+      border-radius: 50%;
+      background: rgba(255, 255, 255, 0.9);
+      border: 1.5px solid var(--border);
+      color: var(--ink);
+      font-size: 18px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: var(--shadow);
+      z-index: 120;
+      cursor: pointer;
+    }
+    .story-card {
+      width: 100%;
+      max-width: 400px;
+      background: rgba(255, 255, 255, 0.92);
+      backdrop-filter: blur(12px);
+      border: 2px solid var(--border);
+      border-radius: 28px;
+      padding: 26px 20px;
+      text-align: center;
+      box-shadow: 0 20px 50px rgba(2, 132, 199, 0.18);
+      position: relative;
+      z-index: 105;
+    }
+
+    /* Progress Dots */
+    .story-dots {
+      display: flex;
+      justify-content: center;
+      gap: 6px;
+      margin-bottom: 18px;
+    }
+    .dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 99px;
+      background: var(--border);
+      transition: all 0.25s ease;
+    }
+    .dot.active {
+      width: 24px;
+      background: var(--primary-light);
+    }
+
+    /* Stage 0: Hold to Open */
+    .hold-title {
+      font-size: 17px;
+      font-weight: 800;
+      color: var(--ink);
+      line-height: 1.5;
+      margin: 0 0 24px;
+    }
+    .hold-wrap {
+      position: relative;
+      width: 148px;
+      height: 148px;
+      margin: 0 auto 18px;
+      user-select: none;
+      -webkit-user-select: none;
+      touch-action: none;
+    }
+    .progress-ring {
+      position: absolute;
+      inset: 0;
+      transform: rotate(-90deg);
+    }
+    .progress-ring circle {
+      fill: none;
+      stroke-width: 8;
+    }
+    .ring-bg { stroke: #e0f2fe; }
+    .ring-fg {
+      stroke: var(--primary-light);
+      stroke-linecap: round;
+      stroke-dasharray: 408.4;
+      stroke-dashoffset: 408.4;
+      transition: stroke-dashoffset 0.05s linear;
+    }
+    .hold-btn {
+      position: absolute;
+      inset: 14px;
+      border-radius: 50%;
+      background: linear-gradient(135deg, #bae6fd 0%, #38bdf8 100%);
+      border: 4px solid #fff;
+      box-shadow: 0 10px 25px rgba(14, 165, 233, 0.35);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      animation: pulseSoft 1.8s infinite;
+      user-select: none;
+      -webkit-user-select: none;
+    }
+    .hold-btn.holding {
+      transform: scale(0.93);
+      animation: none;
+      background: linear-gradient(135deg, #38bdf8 0%, #0284c7 100%);
+    }
+    .hold-emoji { font-size: 42px; line-height: 1; pointer-events: none; }
+    .hold-sec {
+      font-size: 11px;
+      font-weight: 800;
+      color: #fff;
+      margin-top: 4px;
+      text-shadow: 0 1px 3px rgba(0,0,0,0.18);
+      pointer-events: none;
+    }
+    .hold-hint {
+      font-size: 12px;
+      color: var(--muted);
+      margin: 0;
+    }
+
+    /* Interactive Bubu & Dudu Sticker Badge */
+    .sticker-box {
+      display: inline-flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      background: linear-gradient(135deg, #f0f9ff 0%, #fce7f3 100%);
+      border: 2px solid #bae6fd;
+      border-radius: 24px;
+      padding: 16px 26px;
+      margin-bottom: 16px;
+      cursor: pointer;
+      user-select: none;
+      transition: transform 0.2s cubic-bezier(0.34, 1.56, 0.64, 1);
+      box-shadow: 0 8px 20px rgba(2, 132, 199, 0.1);
+    }
+    .sticker-box:active { transform: scale(0.9); }
+    .sticker-box.bounce { animation: stickerBounce 0.45s ease; }
+    .sticker-emoji {
+      font-size: 54px;
+      line-height: 1.1;
+    }
+    .sticker-mood {
+      margin-top: 6px;
+      font-size: 11px;
+      font-weight: 700;
+      color: var(--primary);
+      background: rgba(255, 255, 255, 0.85);
+      padding: 3px 10px;
+      border-radius: 99px;
+      border: 1px solid var(--border);
+    }
+    .sticker-tap-tip {
+      font-size: 10.5px;
+      color: var(--muted);
+      margin: -8px 0 14px;
+    }
+
+    .story-heading {
+      font-size: 19px;
+      font-weight: 800;
+      color: var(--ink);
+      margin: 0 0 10px;
+      line-height: 1.4;
+    }
+    .story-text {
+      font-size: 14.5px;
+      color: #334155;
+      line-height: 1.75;
+      margin: 0 0 22px;
+      white-space: pre-line;
+    }
+
+    /* Interactive Question Buttons */
+    .choice-area {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 12px;
+      min-height: 110px;
+      margin-top: 6px;
+    }
+    .btn-yes {
+      background: linear-gradient(135deg, #0ea5e9 0%, #0284c7 100%);
+      color: #fff;
+      padding: 13px 26px;
+      font-size: 15px;
+      font-weight: 800;
+      border-radius: 999px;
+      box-shadow: 0 8px 20px rgba(2, 132, 199, 0.35);
+      transition: all 0.25s cubic-bezier(0.34, 1.56, 0.64, 1);
+      max-width: 100%;
+    }
+    .btn-no {
+      background: #f1f5f9;
+      color: #475569;
+      border: 1.5px solid #cbd5e1;
+      padding: 10px 20px;
+      font-size: 13px;
+      font-weight: 700;
+      border-radius: 999px;
+      transition: all 0.2s ease;
+    }
+
+    /* Confetti Container */
+    .confetti-layer {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      overflow: hidden;
+      z-index: 102;
+    }
+    .confetti-piece {
+      position: absolute;
+      top: -40px;
+      font-size: 24px;
+      animation: fallDown linear forwards;
+    }
+
+    /* Toast Notification (no alert) */
+    .toast {
+      position: fixed;
+      bottom: 24px;
+      left: 50%;
+      transform: translateX(-50%) translateY(80px);
+      background: var(--ink);
+      color: #fff;
+      padding: 10px 18px;
+      border-radius: 999px;
+      font-size: 13px;
+      font-weight: 700;
+      box-shadow: 0 10px 25px rgba(12, 74, 110, 0.3);
+      z-index: 200;
+      opacity: 0;
+      transition: all 0.25s ease;
+      pointer-events: none;
+      white-space: nowrap;
+    }
+    .toast.show {
+      opacity: 1;
+      transform: translateX(-50%) translateY(0);
+    }
+
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(6px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    @keyframes pulseSoft {
+      0%, 100% { transform: scale(1); }
+      50% { transform: scale(1.06); }
+    }
+    @keyframes stickerBounce {
+      0% { transform: scale(1) rotate(0deg); }
+      30% { transform: scale(1.18) rotate(-6deg); }
+      60% { transform: scale(0.95) rotate(6deg); }
+      100% { transform: scale(1) rotate(0deg); }
+    }
+    @keyframes fallDown {
+      0% { transform: translateY(-40px) rotate(0deg); opacity: 1; }
+      100% { transform: translateY(105vh) rotate(360deg); opacity: 0.9; }
+    }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <!-- Top Header -->
+    <div class="top">
+      <div class="top-info">
+        <h1>KUGO Cards Templates</h1>
+        <p>ကြည့်ရန် / Admin ထံ မှာယူရန် (@itsme_kugo4)</p>
+      </div>
+      <button class="admin-btn" id="adminToggleBtn" onclick="onAdminBtnClick()">🔒 Admin</button>
+    </div>
+
+    <!-- Admin Panel (visible only when unlocked) -->
+    <div class="admin-panel" id="adminPanel">
+      <div class="admin-panel-head">
+        <h2>🛠️ Admin Mode</h2>
+        <button class="btn-ghost btn-sm" onclick="lockAdmin()">🔒 Lock</button>
+      </div>
+      <p style="margin:0 0 10px; font-size:12px; color:var(--muted);">
+        ခေါင်းစဉ်အသစ်ထည့်ရန်၊ ပြင်ရန်၊ ဖျက်ရန် (အချက်အလက်များကို Browser localStorage တွင် သိမ်းဆည်းပါသည်)။
+      </p>
+      <div class="admin-actions">
+        <button class="btn-primary btn-sm" onclick="openCardEditor(null)">➕ ကတ်အသစ်ထည့်ရန်</button>
+        <button class="btn-ghost btn-sm" onclick="resetDefaultCards()">↺ မူလအတိုင်းပြန်ထားရန်</button>
+      </div>
+    </div>
+
+    <!-- Cards Grid -->
+    <div class="grid" id="catalog"></div>
+  </div>
+
+  <!-- Admin PIN Modal -->
+  <div class="modal" id="pinModal">
+    <div class="sheet">
+      <h3>🔒 Admin အဝင်</h3>
+      <div class="field">
+        <label>PIN ကုဒ် ရိုက်ထည့်ပါ</label>
+        <input type="password" id="pinInput" inputmode="numeric" placeholder="PIN ထည့်ပါ" maxlength="10" />
+      </div>
+      <div class="row">
+        <button class="btn-primary" onclick="verifyPin()">ဝင်ရောက်မည်</button>
+        <button class="btn-ghost" onclick="closeModal('pinModal')">ပိတ်မည်</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Order Modal (Copy Telegram Link & Message) -->
+  <div class="modal" id="orderModal">
+    <div class="sheet">
+      <h3 id="orderModalTitle">Admin ထံ မှာယူရန်</h3>
+      <p id="orderModalSubtitle" style="margin:-6px 0 8px; font-size:13px; font-weight:700; color:var(--primary);"></p>
+      <p style="margin:0 0 12px; font-size:12px; color:var(--muted);">Admin Telegram: <strong>@itsme_kugo4</strong></p>
+
+      <span class="copy-label">Telegram Link</span>
+      <div class="copy-box" id="orderTgLinkBox"></div>
+
+      <span class="copy-label">ပို့ရမည့် စာသား</span>
+      <div class="copy-box" id="orderMsgBox"></div>
+
+      <div class="row" style="margin-bottom:8px;">
+        <button class="btn-primary" onclick="copyOrderTgLink()">Link Copy</button>
+        <button class="btn-ghost" onclick="copyOrderMessage()">စာသား Copy</button>
+      </div>
+      <div class="row">
+        <button class="btn-ghost" onclick="closeModal('orderModal')">ပိတ်မည်</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Add / Edit Card Modal -->
+  <div class="modal" id="editorModal">
+    <div class="sheet">
+      <h3 id="editorTitle">➕ ကတ်အသစ်ထည့်ရန်</h3>
+      <input type="hidden" id="editCardId" />
+      <div class="field">
+        <label>ကတ်အမည် (Name)</label>
+        <input id="editName" placeholder="ဥပမာ - Romantic Confession Card" />
+      </div>
+      <div class="field">
+        <label>ခေါင်းစဉ်ငယ် (Tag / Subtitle)</label>
+        <input id="editTag" placeholder="ဥပမာ - ဖွင့်ပြောတဲ့ ကတ်လေး" />
+      </div>
+      <div class="field">
+        <label>စျေးနှုန်း (Price)</label>
+        <input id="editPrice" value="5,000 KS" placeholder="5,000 KS" />
+      </div>
+      <div class="field">
+        <label>Emoji ပုံလေး</label>
+        <input id="editEmoji" placeholder="ဥပမာ - 🐻‍❄️💌" />
+      </div>
+      <div class="field">
+        <label>ဇာတ်လမ်းအမျိုးအစား (Story Type)</label>
+        <select id="editStoryType">
+          <option value="confess">confess (ဖွင့်ပြောတဲ့ ကတ်)</option>
+          <option value="sorry">sorry (တောင်းပန်တဲ့ ကတ်)</option>
+          <option value="love">love (ချစ်ကြောင်းပြောတဲ့ ကတ်)</option>
+          <option value="surprise">surprise (Surprise ကတ်)</option>
+        </select>
+      </div>
+      <div class="row">
+        <button class="btn-primary" onclick="saveCard()">သိမ်းဆည်းမည်</button>
+        <button class="btn-ghost" onclick="closeModal('editorModal')">မလုပ်တော့ပါ</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Full-Screen Interactive Card Preview Overlay -->
+  <div class="story-overlay" id="storyOverlay">
+    <button class="story-close" onclick="closeStory()" aria-label="Close">✕</button>
+    <div class="confetti-layer" id="confettiLayer"></div>
+    <div class="story-card" id="storyCard"></div>
+  </div>
+
+  <!-- Custom Toast -->
+  <div class="toast" id="toast"></div>
+
+  <script>
+    // Telegram WebApp integration
+    const tg = window.Telegram && window.Telegram.WebApp;
+    if (tg) {
+      try {
+        tg.ready();
+        tg.expand();
+      } catch (e) {}
+    }
+
+    // Configuration
+    const SELLER = "itsme_kugo4";
+    const ADMIN_KEY = "1626";
+    const STORAGE_KEY = "kugo_cards_catalog_v3";
+
+    // Default 4 cards, ALL priced at 5,000 KS
+    const DEFAULT_ITEMS = [
+      { id: "confess", name: "Romantic Confession Card", tag: "ဖွင့်ပြောတဲ့ ကတ်လေး", price: "5,000 KS", emoji: "🐻‍❄️💌", storyType: "confess" },
+      { id: "sorry-bubu", name: "Romantic Sorry Card", tag: "တောင်းပန်တဲ့ ကတ်လေး", price: "5,000 KS", emoji: "🥺🌸", storyType: "sorry" },
+      { id: "love-card", name: "Love Digital Card", tag: "ချစ်ကြောင်းပြောတဲ့ ကတ်လေး", price: "5,000 KS", emoji: "🩵✨", storyType: "love" },
+      { id: "surprise", name: "Interactive Love Surprise", tag: "7-Page Surprise Story", price: "5,000 KS", emoji: "🎁💖", storyType: "surprise" }
+    ];
+
+    // Interactive Bubu & Dudu emotional stickers (cycles every tap)
+    const BUBU_DUDU_MOODS = [
+      { emoji: "🐻‍❄️🤍", label: "Happy & Cute" },
+      { emoji: "🐻🙈", label: "Shy & Blushing" },
+      { emoji: "🥺💧", label: "Pleading / Crying" },
+      { emoji: "🐻‍❄️🤗🐻", label: "Warm Hug" },
+      { emoji: "😍💘", label: "Heart Eyes" },
+      { emoji: "🥰🌸", label: "So Sweet" },
+      { emoji: "😭👉👈", label: "Please Don't Say No" },
+      { emoji: "🎉🐻‍❄️✨", label: "Super Excited" }
+    ];
+
+    // Story scripts tailored to each storyType
+    const STORY_SCRIPTS = {
+      confess: {
+        holdTitle: "ဒါလေးကို ကြည့်ရန် ၃ စက္ကန့် ဖိထားပေးပါ",
+        pages: [
+          { title: "စကားတစ်ခွန်း ပြောချင်လို့ပါ…", text: "ဟေး… ဒီကတ်လေးကို ဖွင့်ပေးလို့ ကျေးဇူးအများကြီးတင်ပါတယ်။ အချိန်အတော်ကြာ စိတ်ထဲမှာ သိမ်းထားခဲ့တဲ့ စကားလေးတစ်ခွန်းရှိလို့ပါ။" },
+          { title: "မင်းနဲ့စတွေ့ကတည်းက", text: "မင်းရဲ့ အပြုံးလေးတွေ၊ စကားပြောပုံလေးတွေကို မြင်ရတိုင်း ငါ့ရဲ့နေ့ရက်တွေက သာမန်ထက် အများကြီး ပိုလှပလာခဲ့တယ်။" },
+          { title: "ငါ့စိတ်ထဲက အမှန်တရား", text: "အရင်က မပြောရဲခဲ့ပေမယ့် အခုတော့ သေချာပြီ… ငါ့ရဲ့ အတွေးထဲမှာ အမြဲရှိနေတဲ့ တစ်ယောက်တည်းသော သူက မင်းပါပဲ။" },
+          { title: "အခုမေးခွန်းလေးတစ်ခု", text: "ဒီနေ့ကစပြီး မင်းရဲ့ဘေးနားမှာ အမြဲဂရုစိုက်ပေးမယ့် သူတစ်ယောက် ဖြစ်ခွင့်ပေးနိုင်မလားဟင်?" }
+        ],
+        q1: {
+          title: "ငါ့ကို ပြန်ချစ်ပါတော့နော် 🥺",
+          yes: "ချစ်တယ် ❤️",
+          noList: ["မချစ်ဘူး", "တကယ်ကြီးလား?", "ပြန်စဉ်းစားပါဦး", "မရက်စက်ပါနဲ့", "ငိုလိုက်မှာနော် 😢", "ဟင့်အင်း မရဘူး", "ချစ်တယ်လို့ နှိပ်လိုက်ပါ"]
+        },
+        q2: {
+          title: "တကယ်ကြီး အဖြေပေးလိုက်တာလား? 🥰",
+          yes: "တကယ်ပေါ့ ❤️",
+          noList: ["မဟုတ်ဘူး ပြန်စဉ်းစားမယ်", "ဟယ် မလုပ်ပါနဲ့", "အဖြေက ပြန်ရုတ်လို့မရဘူးနော်", "တကယ်ချစ်တယ်မလား 🥺", "ကျေးဇူးပြုပြီး တကယ်ပေါ့လို့နှိပ်ပါ"]
+        },
+        finale: {
+          title: "Yayyy!! လက်ခံပေးလို့ အရမ်းပျော်ပါတယ်နော် ❤️🩵",
+          text: "ဒီနေ့ဟာ ငါ့ဘဝမှာ အပျော်ဆုံးနေ့လေးပါပဲ။\nအမြဲတမ်း ချစ်ပြီး ဂရုစိုက်ပေးပါ့မယ်နော်။ 🐻‍❄️💞🐻"
+        }
+      },
+      sorry: {
+        holdTitle: "ဒါလေးကို ကြည့်ရန် ၃ စက္ကန့် ဖိထားပေးပါ",
+        pages: [
+          { title: "စိတ်ဆိုးနေသေးလားဟင်…", text: "ငါ့ကြောင့် မင်းစိတ်မကောင်းဖြစ်သွားခဲ့ရင် တကယ်ကို အနူးအညွတ် တောင်းပန်ပါတယ်နော်။" },
+          { title: "ငါ့အမှားပါပဲ", text: "ပြန်စဉ်းစားကြည့်တော့ ငါ့ဘက်က မဆင်မခြင် လုပ်မိသွားတာပါ။ မင်းကို နာကျင်စေချင်တဲ့ စိတ် လုံးဝမရှိပါဘူး။" },
+          { title: "မင်းစိတ်ဆိုးရင် ငါမနေတတ်ဘူး", text: "မင်းရဲ့ အပြုံးလေး မရှိရင် ငါ့ရဲ့တစ်နေ့တာလုံးက တိတ်ဆိတ်ပြီး အဓိပ္ပာယ်မဲ့နေသလို ခံစားရတယ်။" },
+          { title: "နောက်တစ်ကြိမ် အခွင့်အရေးလေး", text: "နောက်တစ်ခါ ဒီလိုမဖြစ်အောင် အများကြီး ပိုဂရုစိုက်ပါ့မယ်။ ငါ့ကို ပြန်ခေါ်ပါနော်…" }
+        ],
+        q1: {
+          title: "ခွင့်လွှတ်ပေးပါနော် 🥺",
+          yes: "ခွင့်လွှတ်တယ် 🩵",
+          noList: ["မခွင့်လွှတ်ဘူး", "တကယ်ကြီးလား?", "ပြန်စဉ်းစားပါဦး", "မရက်စက်ပါနဲ့", "ငိုလိုက်မှာနော် 😢", "ဒူးထောက်တောင်းပန်ပါတယ်", "ခွင့်လွှတ်တယ်လို့ နှိပ်လိုက်ပါ"]
+        },
+        q2: {
+          title: "တကယ်ကြီး ခွင့်လွှတ်တာလား? 🥰",
+          yes: "တကယ်ပေါ့ ❤️",
+          noList: ["မဟုတ်သေးဘူး", "စိတ်ကောက်မပြေသေးဘူးလား", "မုန့်ဝယ်ကျွေးမယ်လေ 🥺", "တကယ်ခွင့်လွှတ်လိုက်ပါနော်"]
+        },
+        finale: {
+          title: "Yayyy!! ခွင့်လွှတ်ပေးလို့ အရမ်းပျော်ပါတယ်နော် ❤️🩵",
+          text: "နောက်ဆို မင်းစိတ်မကောင်းမဖြစ်အောင် အမြဲတမ်း ဂရုစိုက်ပါ့မယ်။ အရမ်းချစ်တယ်နော်။ 🐻‍❄️🌸"
+        }
+      },
+      love: {
+        holdTitle: "ဒါလေးကို ကြည့်ရန် ၃ စက္ကန့် ဖိထားပေးပါ",
+        pages: [
+          { title: "အချစ်ဆုံးလေးဆီသို့…", text: "အထူးတလည် နေ့ရက်မဟုတ်ပေမယ့် မင်းကို ဘယ်လောက်ချစ်ကြောင်း ထပ်ပြောပြချင်လို့ ဒီကတ်လေး လုပ်ပေးလိုက်တာပါ။" },
+          { title: "အမြဲတမ်း ကျေးဇူးတင်ပါတယ်", text: "ငါ့ဘေးနားမှာ အမြဲရှိပေးပြီး ငါ့ရဲ့အားနည်းချက်တွေကို နားလည်ပေးတဲ့အတွက် ကျေးဇူးအများကြီးတင်ပါတယ်။" },
+          { title: "မင်းနဲ့အတူတူ ဆိုရင်", text: "ဘယ်နေရာပဲရောက်ရောက်၊ ဘာပဲလုပ်လုပ် မင်းရှိနေရင် ငါ့အတွက် အရာအားလုံးက ပြည့်စုံနေပါပြီ။" },
+          { title: "နောက်ထပ် နှစ်ပေါင်းများစွာ", text: "ဒီလိုလက်ချင်းတွဲပြီး ရှေ့ဆက်ရမယ့် နေ့ရက်တိုင်းမှာလည်း အတူတူ ဖြတ်သန်းသွားချင်တယ်။" }
+        ],
+        q1: {
+          title: "ငါ့ကို အမြဲတမ်း ဆက်ချစ်နေမှာလား? 🥺",
+          yes: "အမြဲချစ်တယ် ❤️",
+          noList: ["မချစ်ဘူး", "ဟယ် တကယ်လား?", "ပြန်စဉ်းစားပါဦး", "ငိုလိုက်မှာနော် 😢", "မရဘူးနော်", "အမြဲချစ်တယ်လို့ နှိပ်လိုက်ပါ"]
+        },
+        q2: {
+          title: "တကယ်ကြီး ငါ့ကို အရမ်းချစ်တာလား? 🥰",
+          yes: "တကယ်ပေါ့ ❤️",
+          noList: ["မဟုတ်ဘူး", "အဲ့လောက်မဟုတ်ဘူးလား", "မရဘူး တကယ်ပေါ့လို့ နှိပ်ပါ 🥺"]
+        },
+        finale: {
+          title: "Yayyy!! အရမ်းပျော်ပါတယ် အချစ်ဆုံးလေး ❤️🩵",
+          text: "မင်းကို အမြဲတမ်း အများကြီး ချစ်နေပါ့မယ်နော်။ Forever with you! 🩵✨"
+        }
+      },
+      surprise: {
+        holdTitle: "ဒါလေးကို ကြည့်ရန် ၃ စက္ကန့် ဖိထားပေးပါ",
+        pages: [
+          { title: "Surprise လေးတစ်ခုရှိတယ် 🎁", text: "ဟေး! ဒီကတ်လေးက မင်းတစ်ယောက်တည်းအတွက် သီးသန့်ဖန်တီးထားတဲ့ Surprise လေးပါ။" },
+          { title: "မှတ်မိသေးလား?", text: "ငါတို့ အတူတူ ရယ်မောခဲ့တဲ့ အချိန်လေးတွေ၊ စကားတွေ အများကြီး ပြောခဲ့တဲ့ ညတွေကို ငါအမြဲတမ်း တန်ဖိုးထားတယ်။" },
+          { title: "မင်းက ငါ့ရဲ့ လက်ဆောင်ပါ", text: "ကမ္ဘာပေါ်မှာ လူတွေအများကြီးရှိပေမယ့် မင်းနဲ့တွေ့ခွင့်ရတာ ငါ့အတွက် အကောင်းဆုံး လက်ဆောင်ပါပဲ။" },
+          { title: "အဆုံးသတ် Surprise မေးခွန်း", text: "ဒီ Surprise လေးကို ကြိုက်ရဲ့လားဟင်? အောက်က မေးခွန်းလေးကို ဖြေပေးဦးနော်။" }
+        ],
+        q1: {
+          title: "ဒီ Surprise လေးကို ကြိုက်ပြီး ငါ့ကိုချစ်လား? 🥺",
+          yes: "အရမ်းကြိုက်တယ် ❤️",
+          noList: ["မကြိုက်ဘူး", "တကယ်ကြီးလား?", "ပြန်စဉ်းစားပါဦး", "မရက်စက်ပါနဲ့", "ငိုလိုက်မှာနော် 😢", "အရမ်းကြိုက်တယ်လို့ နှိပ်လိုက်ပါ"]
+        },
+        q2: {
+          title: "တကယ်ကြီး ပျော်သွားတာလား? 🥰",
+          yes: "တကယ်ပေါ့ ❤️",
+          noList: ["မဟုတ်ဘူး", "နည်းနည်းလေးပဲလား", "ဟင့်အင်း တကယ်ပေါ့လို့ နှိပ်ပါ 🥺"]
+        },
+        finale: {
+          title: "Yayyy!! လက်ခံပေးလို့ အရမ်းပျော်ပါတယ်နော် ❤️🩵",
+          text: "မင်းအမြဲတမ်း ပျော်ရွှင်နေတာကိုပဲ မြင်ချင်ပါတယ်။ Surprise! 🎉💖"
+        }
+      }
+    };
+
+    // App State
+    let items = loadItems();
+    let isAdmin = false;
+    let activeOrderLink = "";
+    let activeOrderMessage = "";
+    let activeScript = STORY_SCRIPTS.confess;
+    let storyStage = 0; // 0: hold, 1-4: pages, 5: Q1, 6: Q2, 7: finale
+    let moodIndex = 0;
+    let noCountQ1 = 0;
+    let noCountQ2 = 0;
+    let holdTimer = null;
+    let holdStart = 0;
+    const HOLD_DURATION = 3000;
+
+    function loadItems() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          if (Array.isArray(parsed) && parsed.length > 0) return parsed;
+        }
+      } catch (e) {}
+      return JSON.parse(JSON.stringify(DEFAULT_ITEMS));
+    }
+
+    function saveItemsToStorage() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(items));
+      } catch (e) {}
+    }
+
+    function escapeHtml(str) {
+      return String(str || "")
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;")
+        .replace(/'/g, "&#039;");
+    }
+
+    let toastTimer = null;
+    function showToast(msg) {
+      const el = document.getElementById("toast");
+      el.textContent = msg;
+      el.classList.add("show");
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => el.classList.remove("show"), 2200);
+    }
+
+    function renderCatalog() {
+      const catalogEl = document.getElementById("catalog");
+      catalogEl.innerHTML = items.map(item => `
+        <div class="item">
+          <div class="thumb">
+            ${escapeHtml(item.emoji)}
+            <span class="price">${escapeHtml(item.price)}</span>
+          </div>
+          <p class="title">${escapeHtml(item.name)}</p>
+          <p class="sub">${escapeHtml(item.tag)}</p>
+          <button class="btn-ghost" onclick="openStory('${escapeHtml(item.id)}')">ကြည့်ရန်</button>
+          <button class="btn-primary" onclick="orderItem('${escapeHtml(item.id)}')">Admin ထံ မှာယူရန်</button>
+          ${isAdmin ? `
+            <div class="item-admin-row">
+              <button class="btn-ghost btn-sm" onclick="openCardEditor('${escapeHtml(item.id)}')">✏️ ပြင်မည်</button>
+              <button class="btn-danger btn-sm" onclick="deleteCard('${escapeHtml(item.id)}')">🗑️ ဖျက်မည်</button>
+            </div>
+          ` : ""}
+        </div>
+      `).join("");
+    }
+
+    // Order Modal (Dynamic Telegram link string)
+    function orderItem(id) {
+      const item = items.find(i => i.id === id);
+      if (!item) return;
+
+      const baseTgLink = 'https://' + 't.me/' + 'itsme_kugo4';
+      activeOrderMessage = `မင်္ဂလာပါ @${SELLER}၊ ${item.name} (${item.price}) မှာချင်ပါတယ်။`;
+      activeOrderLink = baseTgLink;
+
+      document.getElementById("orderModalSubtitle").textContent = `${item.name} — ${item.price}`;
+      document.getElementById("orderTgLinkBox").textContent = baseTgLink;
+      document.getElementById("orderMsgBox").textContent = activeOrderMessage;
+      document.getElementById("orderModal").classList.add("open");
+    }
+
+    function copyTextToClipboard(text, successMsg) {
+      const textarea = document.createElement("textarea");
+      textarea.value = text;
+      textarea.style.position = "fixed";
+      textarea.style.left = "-9999px";
+      document.body.appendChild(textarea);
+      textarea.select();
+      try {
+        document.execCommand("copy");
+        showToast(successMsg);
+      } catch (e) {
+        showToast("Copy ကူးမရပါ၊ လက်ဖြင့်ကူးယူပါ");
+      }
+      document.body.removeChild(textarea);
+    }
+
+    function copyOrderTgLink() {
+      if (!activeOrderLink) return;
+      copyTextToClipboard(activeOrderLink, "Copy ကူးပြီးပါပြီ!");
+    }
+
+    function copyOrderMessage() {
+      if (!activeOrderMessage) return;
+      copyTextToClipboard(activeOrderMessage, "Copy ကူးပြီးပါပြီ!");
+    }
+
+    /* ---------------- ADMIN MODE ---------------- */
+    function onAdminBtnClick() {
+      if (isAdmin) {
+        lockAdmin();
+      } else {
+        document.getElementById("pinInput").value = "";
+        document.getElementById("pinModal").classList.add("open");
+        setTimeout(() => document.getElementById("pinInput").focus(), 100);
+      }
+    }
+
+    function verifyPin() {
+      const val = document.getElementById("pinInput").value.trim();
+      if (val === ADMIN_KEY) {
+        isAdmin = true;
+        closeModal("pinModal");
+        document.getElementById("adminPanel").classList.add("open");
+        const btn = document.getElementById("adminToggleBtn");
+        btn.textContent = "🔓 Admin ON";
+        btn.classList.add("unlocked");
+        renderCatalog();
+        showToast("Admin Mode ဖွင့်ပြီးပါပြီ");
+      } else {
+        showToast("PIN ကုဒ် မှားနေပါတယ်");
+      }
+    }
+
+    function lockAdmin() {
+      isAdmin = false;
+      document.getElementById("adminPanel").classList.remove("open");
+      const btn = document.getElementById("adminToggleBtn");
+      btn.textContent = "🔒 Admin";
+      btn.classList.remove("unlocked");
+      renderCatalog();
+      showToast("Admin Mode ပိတ်လိုက်ပါပြီ");
+    }
+
+    function closeModal(id) {
+      document.getElementById(id).classList.remove("open");
+    }
+
+    function openCardEditor(id) {
+      const titleEl = document.getElementById("editorTitle");
+      if (id) {
+        const item = items.find(i => i.id === id);
+        if (!item) return;
+        titleEl.textContent = "✏️ ကတ်အချက်အလက် ပြင်ဆင်ရန်";
+        document.getElementById("editCardId").value = item.id;
+        document.getElementById("editName").value = item.name;
+        document.getElementById("editTag").value = item.tag;
+        document.getElementById("editPrice").value = item.price;
+        document.getElementById("editEmoji").value = item.emoji;
+        document.getElementById("editStoryType").value = item.storyType || "confess";
+      } else {
+        titleEl.textContent = "➕ ကတ်အသစ်ထည့်ရန်";
+        document.getElementById("editCardId").value = "";
+        document.getElementById("editName").value = "";
+        document.getElementById("editTag").value = "";
+        document.getElementById("editPrice").value = "5,000 KS";
+        document.getElementById("editEmoji").value = "🩵💌";
+        document.getElementById("editStoryType").value = "confess";
+      }
+      document.getElementById("editorModal").classList.add("open");
+    }
+
+    function saveCard() {
+      const id = document.getElementById("editCardId").value.trim();
+      const name = document.getElementById("editName").value.trim();
+      const tag = document.getElementById("editTag").value.trim() || "Special Digital Card";
+      const price = document.getElementById("editPrice").value.trim() || "5,000 KS";
+      const emoji = document.getElementById("editEmoji").value.trim() || "💌";
+      const storyType = document.getElementById("editStoryType").value;
+
+      if (!name) {
+        showToast("ကတ်အမည် ထည့်ပေးပါ");
+        return;
+      }
+
+      if (id) {
+        const idx = items.findIndex(i => i.id === id);
+        if (idx !== -1) {
+          items[idx] = { id, name, tag, price, emoji, storyType };
+        }
+        showToast("ကတ်ကို ပြင်ဆင်ပြီးပါပြီ");
+      } else {
+        const newId = "card-" + Date.now();
+        items.push({ id: newId, name, tag, price, emoji, storyType });
+        showToast("ကတ်အသစ် ထည့်ပြီးပါပြီ");
+      }
+      saveItemsToStorage();
+      renderCatalog();
+      closeModal("editorModal");
+    }
+
+    function deleteCard(id) {
+      if (items.length <= 1) {
+        showToast("အနည်းဆုံး ကတ် ၁ ခု ကျန်ရပါမယ်");
+        return;
+      }
+      items = items.filter(i => i.id !== id);
+      saveItemsToStorage();
+      renderCatalog();
+      showToast("ကတ်ကို ဖျက်လိုက်ပါပြီ");
+    }
+
+    function resetDefaultCards() {
+      items = JSON.parse(JSON.stringify(DEFAULT_ITEMS));
+      saveItemsToStorage();
+      renderCatalog();
+      showToast("မူလကတ် ၄ ခုအတိုင်း ပြန်ထားပြီးပါပြီ");
+    }
+
+    /* ---------------- INTERACTIVE CARD EXPERIENCE ---------------- */
+    function openStory(cardId) {
+      const item = items.find(i => i.id === cardId);
+      if (!item) return;
+      activeScript = STORY_SCRIPTS[item.storyType] || STORY_SCRIPTS.confess;
+      storyStage = 0;
+      moodIndex = 0;
+      noCountQ1 = 0;
+      noCountQ2 = 0;
+      clearConfetti();
+      document.getElementById("storyOverlay").classList.add("open");
+      renderStoryStage();
+    }
+
+    function closeStory() {
+      cancelHold();
+      clearConfetti();
+      document.getElementById("storyOverlay").classList.remove("open");
+    }
+
+    function getDotsHtml(activeIdx) {
+      let html = '<div class="story-dots">';
+      for (let i = 1; i <= 7; i++) {
+        html += `<span class="dot ${i === activeIdx ? "active" : ""}"></span>`;
+      }
+      html += "</div>";
+      return html;
+    }
+
+    function cycleMood(el) {
+      moodIndex = (moodIndex + 1) % BUBU_DUDU_MOODS.length;
+      const mood = BUBU_DUDU_MOODS[moodIndex];
+      const emojiEl = el.querySelector(".sticker-emoji");
+      const labelEl = el.querySelector(".sticker-mood");
+      if (emojiEl) emojiEl.textContent = mood.emoji;
+      if (labelEl) labelEl.textContent = mood.label;
+      el.classList.remove("bounce");
+      void el.offsetWidth;
+      el.classList.add("bounce");
+    }
+
+    function renderStickerHtml() {
+      const mood = BUBU_DUDU_MOODS[moodIndex];
+      return `
+        <div class="sticker-box" onclick="cycleMood(this)">
+          <div class="sticker-emoji">${mood.emoji}</div>
+          <div class="sticker-mood">${mood.label}</div>
+        </div>
+        <p class="sticker-tap-tip">(Sticker လေးကို နှိပ်ရင် ပုံစံပြောင်းမယ်နော် ✨)</p>
+      `;
+    }
+
+    function renderStoryStage() {
+      const card = document.getElementById("storyCard");
+
+      if (storyStage === 0) {
+        card.innerHTML = `
+          <h2 class="hold-title">${escapeHtml(activeScript.holdTitle)}</h2>
+          <div class="hold-wrap">
+            <svg class="progress-ring" width="148" height="148" viewBox="0 0 148 148">
+              <circle class="ring-bg" cx="74" cy="74" r="65"></circle>
+              <circle class="ring-fg" id="holdRing" cx="74" cy="74" r="65"></circle>
+            </svg>
+            <div class="hold-btn" id="holdBtn">
+              <span class="hold-emoji">🐻‍❄️</span>
+              <span class="hold-sec" id="holdSecText">ဖိထားပါ</span>
+            </div>
+          </div>
+          <p class="hold-hint">လက်မလွှတ်ဘဲ ၃ စက္ကန့်အထိ ဖိထားပေးပါနော် 🩵</p>
+        `;
+        attachHoldEvents();
+        return;
+      }
+
+      if (storyStage >= 1 && storyStage <= 4) {
+        const page = activeScript.pages[storyStage - 1];
+        card.innerHTML = `
+          ${getDotsHtml(storyStage)}
+          ${renderStickerHtml()}
+          <h2 class="story-heading">${escapeHtml(page.title)}</h2>
+          <p class="story-text">${escapeHtml(page.text)}</p>
+          <button class="btn-primary" style="width:100%; padding:13px; font-size:14.5px; border-radius:999px;" onclick="nextStage()">
+            နောက်တစ်မျက်နှာ →
+          </button>
+        `;
+        return;
+      }
+
+      if (storyStage === 5) {
+        const q1 = activeScript.q1;
+        const noLabel = q1.noList[noCountQ1 % q1.noList.length];
+        const yesScale = 1 + noCountQ1 * 0.14;
+        const noScale = Math.max(0.45, 1 - noCountQ1 * 0.08);
+        card.innerHTML = `
+          ${getDotsHtml(5)}
+          ${renderStickerHtml()}
+          <h2 class="story-heading">${escapeHtml(q1.title)}</h2>
+          <div class="choice-area">
+            <button class="btn-yes" style="transform: scale(${yesScale.toFixed(2)});" onclick="nextStage()">
+              ${escapeHtml(q1.yes)}
+            </button>
+            <button class="btn-no" style="transform: scale(${noScale.toFixed(2)}); margin-top:${Math.min(28, noCountQ1 * 4)}px;" onclick="handleNoClick(1)">
+              ${escapeHtml(noLabel)}
+            </button>
+          </div>
+        `;
+        return;
+      }
+
+      if (storyStage === 6) {
+        const q2 = activeScript.q2;
+        const noLabel = q2.noList[noCountQ2 % q2.noList.length];
+        const yesScale = 1 + noCountQ2 * 0.14;
+        const noScale = Math.max(0.45, 1 - noCountQ2 * 0.08);
+        card.innerHTML = `
+          ${getDotsHtml(6)}
+          ${renderStickerHtml()}
+          <h2 class="story-heading">${escapeHtml(q2.title)}</h2>
+          <div class="choice-area">
+            <button class="btn-yes" style="transform: scale(${yesScale.toFixed(2)});" onclick="nextStage()">
+              ${escapeHtml(q2.yes)}
+            </button>
+            <button class="btn-no" style="transform: scale(${noScale.toFixed(2)}); margin-top:${Math.min(28, noCountQ2 * 4)}px;" onclick="handleNoClick(2)">
+              ${escapeHtml(noLabel)}
+            </button>
+          </div>
+        `;
+        return;
+      }
+
+      if (storyStage === 7) {
+        moodIndex = 7;
+        card.innerHTML = `
+          ${getDotsHtml(7)}
+          ${renderStickerHtml()}
+          <h2 class="story-heading" style="color:var(--primary);">${escapeHtml(activeScript.finale.title)}</h2>
+          <p class="story-text">${escapeHtml(activeScript.finale.text)}</p>
+          <button class="btn-ghost" style="width:100%; padding:12px; border-radius:999px;" onclick="closeStory()">
+            ပြန်ပိတ်မည် 🩵
+          </button>
+        `;
+        launchConfetti();
+      }
+    }
+
+    function nextStage() {
+      moodIndex = (moodIndex + 1) % BUBU_DUDU_MOODS.length;
+      storyStage += 1;
+      renderStoryStage();
+    }
+
+    function handleNoClick(qNum) {
+      if (qNum === 1) noCountQ1 += 1;
+      else noCountQ2 += 1;
+      moodIndex = (qNum === 1 && noCountQ1 % 2 === 1) ? 2 : 6;
+      renderStoryStage();
+    }
+
+    function attachHoldEvents() {
+      const btn = document.getElementById("holdBtn");
+      if (!btn) return;
+
+      const startHold = (e) => {
+        e.preventDefault();
+        if (holdTimer) return;
+        btn.classList.add("holding");
+        holdStart = Date.now();
+        const ring = document.getElementById("holdRing");
+        const secText = document.getElementById("holdSecText");
+        const circumference = 408.4;
+
+        holdTimer = setInterval(() => {
+          const elapsed = Date.now() - holdStart;
+          const progress = Math.min(1, elapsed / HOLD_DURATION);
+          if (ring) ring.style.strokeDashoffset = (circumference * (1 - progress)).toFixed(2);
+          if (secText) {
+            const left = Math.max(0, Math.ceil((HOLD_DURATION - elapsed) / 1000));
+            secText.textContent = left > 0 ? `${left}s…` : "✨";
+          }
+          if (progress >= 1) {
+            cancelHold();
+            storyStage = 1;
+            renderStoryStage();
+          }
+        }, 40);
+      };
+
+      const endHold = () => {
+        cancelHold();
+        const ring = document.getElementById("holdRing");
+        const secText = document.getElementById("holdSecText");
+        const holdBtn = document.getElementById("holdBtn");
+        if (ring) ring.style.strokeDashoffset = "408.4";
+        if (secText) secText.textContent = "ဖိထားပါ";
+        if (holdBtn) holdBtn.classList.remove("holding");
+      };
+
+      btn.addEventListener("pointerdown", startHold);
+      btn.addEventListener("pointerup", endHold);
+      btn.addEventListener("pointerleave", endHold);
+      btn.addEventListener("pointercancel", endHold);
+      btn.addEventListener("touchstart", startHold, { passive: false });
+      btn.addEventListener("touchend", endHold);
+      btn.addEventListener("touchcancel", endHold);
+    }
+
+    function cancelHold() {
+      if (holdTimer) {
+        clearInterval(holdTimer);
+        holdTimer = null;
+      }
+    }
+
+    function launchConfetti() {
+      const layer = document.getElementById("confettiLayer");
+      layer.innerHTML = "";
+      const symbols = ["❤️", "🩵", "💖", "✨", "🌸", "🐻‍❄️", "🎉"];
+      for (let i = 0; i < 36; i++) {
+        const span = document.createElement("span");
+        span.className = "confetti-piece";
+        span.textContent = symbols[i % symbols.length];
+        span.style.left = Math.random() * 100 + "vw";
+        span.style.animationDuration = (2.6 + Math.random() * 2.4) + "s";
+        span.style.animationDelay = (Math.random() * 1.2) + "s";
+        span.style.fontSize = (18 + Math.random() * 18) + "px";
+        layer.appendChild(span);
+      }
+    }
+
+    function clearConfetti() {
+      const layer = document.getElementById("confettiLayer");
+      if (layer) layer.innerHTML = "";
+    }
+
+    // Initial Render
+    renderCatalog();
+  </script>
+</body>
+</html>
